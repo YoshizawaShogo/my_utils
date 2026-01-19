@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
 members = [
-    "hello",
-    "diff_dirs",
+    "extract_archive",
+    "sample_gui",
 ]

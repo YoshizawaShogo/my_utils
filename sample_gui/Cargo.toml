@@ -1,0 +1,7 @@
+[package]
+name = "egui_wgpu_winit_hello"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+eframe = "0.30.0"
