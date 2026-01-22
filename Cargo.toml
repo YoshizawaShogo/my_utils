@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
 members = [
-    "extract_archive",
+    "archive-utils",
     "sample_gui",
 ]
