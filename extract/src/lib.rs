@@ -7,14 +7,8 @@ use std::path::Path;
 pub use error::Error;
 
 use crate::archives::{
-    Extractor,
-    tar::Tar,
-    tar_gz::TarGz,
-    tar_bz2::TarBz2,
-    tar_xz::TarXz,
-    tar_zst::TarZst,
-    zip::Zip,
-    sevenz::SevenZ,
+    Extractor, sevenz::SevenZ, tar::Tar, tar_bz2::TarBz2, tar_gz::TarGz, tar_xz::TarXz,
+    tar_zst::TarZst, zip::Zip,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -34,10 +28,14 @@ pub enum ArchiveFormat {
 }
 
 impl ArchiveFormat {
-    pub fn detect_from_path(path: &Path) -> Option<Self> {
-        let name = path.file_name()?.to_str()?.to_ascii_lowercase();
+    pub fn detect_from_path(path: &Path) -> Result<Self, Error> {
+        let name = path
+            .file_name()
+            .and_then(|s| s.to_str())
+            .ok_or_else(|| Error::UnknownFormat("<invalid filename>".into()))?
+            .to_ascii_lowercase();
 
-        Some(match name.as_str() {
+        Ok(match name.as_str() {
             n if n.ends_with(".tar.gz") || n.ends_with(".tgz") => Self::TarGz,
             n if n.ends_with(".tar.bz2") || n.ends_with(".tbz2") => Self::TarBz2,
             n if n.ends_with(".tar.xz") || n.ends_with(".txz") => Self::TarXz,
@@ -45,7 +43,7 @@ impl ArchiveFormat {
             n if n.ends_with(".tar") => Self::Tar,
             n if n.ends_with(".zip") => Self::Zip,
             n if n.ends_with(".7z") => Self::SevenZ,
-            _ => return None,
+            _ => return Err(Error::UnknownFormat(name)),
         })
     }
 }
@@ -59,22 +57,22 @@ pub struct RunArgs {
 
 pub fn get_extractor(fmt: ArchiveFormat) -> Box<dyn Extractor> {
     match fmt {
-        ArchiveFormat::Tar     => Box::new(Tar),
-        ArchiveFormat::TarGz   => Box::new(TarGz),
-        ArchiveFormat::TarBz2  => Box::new(TarBz2),
-        ArchiveFormat::TarXz   => Box::new(TarXz),
-        ArchiveFormat::TarZst  => Box::new(TarZst),
-        ArchiveFormat::Zip     => Box::new(Zip),
-        ArchiveFormat::SevenZ  => Box::new(SevenZ),
+        ArchiveFormat::Tar => Box::new(Tar),
+        ArchiveFormat::TarGz => Box::new(TarGz),
+        ArchiveFormat::TarBz2 => Box::new(TarBz2),
+        ArchiveFormat::TarXz => Box::new(TarXz),
+        ArchiveFormat::TarZst => Box::new(TarZst),
+        ArchiveFormat::Zip => Box::new(Zip),
+        ArchiveFormat::SevenZ => Box::new(SevenZ),
     }
 }
 
-pub fn list_entries(extractor: &impl Extractor, src: &str) -> Result<String, Error> {
+pub fn list_entries(extractor: &dyn Extractor, src: &str) -> Result<String, Error> {
     extractor.list_entries(src)
 }
 
 pub fn extract_unchecked(
-    extractor: &impl Extractor,
+    extractor: &dyn Extractor,
     src: &str,
     dst: &str,
     opt: RunArgs,

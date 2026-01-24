@@ -4,6 +4,7 @@ use std::fmt;
 pub enum Error {
     UnsafePath(String),
     CommandFailed(&'static str, Option<i32>),
+    UnknownFormat(String),
     Io(std::io::Error),
     Utf8(std::string::FromUtf8Error),
 }
@@ -17,12 +18,14 @@ impl fmt::Display for Error {
             Error::CommandFailed(cmd, status) => {
                 write!(f, "command failed: {cmd} (status={status:?})")
             }
+            Error::UnknownFormat(name) => {
+                write!(f, "unknown archive format: {name}")
+            }
             Error::Io(err) => write!(f, "{err}"),
             Error::Utf8(err) => write!(f, "{err}"),
         }
     }
 }
-
 impl std::error::Error for Error {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {

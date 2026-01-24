@@ -2,7 +2,7 @@ use std::path::{Component, Path};
 
 use crate::Error;
 
-pub fn is_safe_entry(path: &str) -> bool {
+fn is_safe_entry(path: &str) -> bool {
     let p = Path::new(path);
     if p.is_absolute() {
         return false;
