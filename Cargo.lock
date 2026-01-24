@@ -183,10 +183,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "archive-utils"
-version = "0.1.0"
-
-[[package]]
 name = "arrayref"
 version = "0.3.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1038,6 +1034,10 @@ dependencies = [
  "event-listener",
  "pin-project-lite",
 ]
+
+[[package]]
+name = "extract"
+version = "0.1.0"
 
 [[package]]
 name = "fastrand"

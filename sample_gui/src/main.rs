@@ -12,9 +12,5 @@ impl eframe::App for App {
 
 fn main() -> eframe::Result<()> {
     let options = eframe::NativeOptions::default();
-    eframe::run_native(
-        "hello world",
-        options,
-        Box::new(|_cc| Ok(Box::new(App))),
-    )
+    eframe::run_native("hello world", options, Box::new(|_cc| Ok(Box::new(App))))
 }
