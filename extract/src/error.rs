@@ -5,6 +5,7 @@ pub enum Error {
     UnsafePath(String),
     CommandFailed(&'static str, Option<i32>),
     UnknownFormat(String),
+    Cli(String),
     Io(std::io::Error),
     Utf8(std::string::FromUtf8Error),
 }
@@ -21,6 +22,7 @@ impl fmt::Display for Error {
             Error::UnknownFormat(name) => {
                 write!(f, "unknown archive format: {name}")
             }
+            Error::Cli(msg) => write!(f, "{msg}"),
             Error::Io(err) => write!(f, "{err}"),
             Error::Utf8(err) => write!(f, "{err}"),
         }
