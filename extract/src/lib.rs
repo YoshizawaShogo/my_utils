@@ -75,7 +75,7 @@ pub fn extract_unchecked(
     extractor: &dyn Extractor,
     src: &str,
     dst: &str,
-    opt: RunArgs,
+    opt: &RunArgs,
 ) -> Result<(), Error> {
     extractor.extract_unchecked(src, dst, opt)
 }

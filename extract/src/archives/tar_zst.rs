@@ -19,7 +19,7 @@ impl Extractor for TarZst {
         Ok(String::from_utf8(output.stdout)?)
     }
 
-    fn extract_unchecked(&self, src: &str, dst: &str, opt: RunArgs) -> Result<(), Error> {
+    fn extract_unchecked(&self, src: &str, dst: &str, opt: &RunArgs) -> Result<(), Error> {
         // tar --use-compress-program='zstd -d -q -c -T<N>' -xf <src> -C <dst>
         let mut cmd = Command::new("tar");
 

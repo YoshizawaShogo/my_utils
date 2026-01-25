@@ -2,8 +2,29 @@ use std::path::{Component, Path};
 
 use crate::Error;
 
-fn is_safe_entry(path: &str) -> bool {
-    let p = Path::new(path);
+fn is_safe_entry(raw: &str) -> bool {
+    let s = raw.trim();
+    if s.is_empty() || s == "." || s == "./" {
+        return false;
+    }
+    if s.chars().any(|c| c == '\0' || c == '\n' || c == '\r') {
+        return false;
+    }
+
+    // zip/7z 由来の Windows区切り対策
+    let s = s.replace('\\', "/");
+
+    // UNC / network path っぽいのは拒否
+    if s.starts_with("//") {
+        return false;
+    }
+
+    // "C:" みたいなドライブ表記を雑に拒否（UnixだとPrefix判定に乗らない）
+    if s.len() >= 2 && s.as_bytes()[1] == b':' && s.as_bytes()[0].is_ascii_alphabetic() {
+        return false;
+    }
+
+    let p = Path::new(&s);
     if p.is_absolute() {
         return false;
     }

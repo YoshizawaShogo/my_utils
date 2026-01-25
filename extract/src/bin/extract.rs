@@ -9,7 +9,7 @@ fn main() -> Result<(), Error> {
     extract()
 }
 
-fn extract(src: &str, dst: &str, opt: RunArgs) -> Result<(), Error> {
+fn extract(src: &str, dst: &str, opt: &RunArgs) -> Result<(), Error> {
     let fmt = ArchiveFormat::detect_from_path(Path::new(src))?;
     let ext = get_extractor(fmt);
     let entries = list_entries(ext.as_ref(), src)?;

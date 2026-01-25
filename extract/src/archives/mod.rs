@@ -10,5 +10,5 @@ use crate::{Error, RunArgs};
 
 pub trait Extractor {
     fn list_entries(&self, src: &str) -> Result<String, Error>;
-    fn extract_unchecked(&self, src: &str, dst: &str, opt: RunArgs) -> Result<(), Error>;
+    fn extract_unchecked(&self, src: &str, dst: &str, opt: &RunArgs) -> Result<(), Error>;
 }

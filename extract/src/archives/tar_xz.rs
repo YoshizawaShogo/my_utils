@@ -13,7 +13,7 @@ impl Extractor for TarXz {
         Ok(String::from_utf8(output.stdout)?)
     }
 
-    fn extract_unchecked(&self, src: &str, dst: &str, opt: RunArgs) -> Result<(), Error> {
+    fn extract_unchecked(&self, src: &str, dst: &str, opt: &RunArgs) -> Result<(), Error> {
         let mut cmd = Command::new("tar");
 
         if opt.preserve_perm_timestamp {
