@@ -3,4 +3,8 @@ resolver = "3"
 members = [
     "extract",
     "sample_gui",
+    "workbox",
 ]
+
+[workspace.dependencies]
+clap = { version = "4", features = ["derive"] }
