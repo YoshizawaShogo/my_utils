@@ -1,45 +1,70 @@
-use std::process::Command;
-
-use crate::{Error, RunArgs, archives::Extractor};
+use crate::{
+    Error, RunArgs,
+    archives::{Extractor, RunFn},
+};
 
 pub struct TarZst;
 
 impl Extractor for TarZst {
-    fn list_entries(&self, src: &str) -> Result<String, Error> {
+    fn list_entries(&self, run: RunFn, work: &str, src: &str) -> Result<String, Error> {
         // tar --use-compress-program='zstd -d -q -c' -tf <src>
-        let mut cmd = Command::new("tar");
-        cmd.arg(format!(
-            "--use-compress-program={}",
-            zstd_decompress_program(None)
-        ));
-        let output = cmd.args(["-tf", src]).output()?;
+        let use_prog = format!("--use-compress-program={}", zstd_decompress_program(None));
+
+        let cmd = ["tar", use_prog.as_str(), "-tf", src];
+        let output = run(work, &cmd)?;
+
         if !output.status.success() {
-            return Err(Error::CommandFailed("tar", output.status.code()));
+            return Err(Error::CommandFailed {
+                cmd: "tar",
+                status: output.status.code(),
+                stderr: Some(String::from_utf8_lossy(&output.stderr).trim().to_string()),
+            });
         }
         Ok(String::from_utf8(output.stdout)?)
     }
 
-    fn extract_unchecked(&self, src: &str, dst: &str, opt: &RunArgs) -> Result<(), Error> {
-        // tar --use-compress-program='zstd -d -q -c -T<N>' -xf <src> -C <dst>
-        let mut cmd = Command::new("tar");
+    fn extract_unchecked(
+        &self,
+        run: RunFn,
+        work: &str,
+        src: &str,
+        dst: &str,
+        opt: &RunArgs,
+    ) -> Result<Vec<String>, Error> {
+        // tar --use-compress-program='zstd -d -q -c -T<N>' -xv <src> -C <dst>
+        let mut cmd: Vec<String> = vec!["tar".into(), "-xv".into()];
 
         if opt.preserve_perm_timestamp {
-            cmd.arg("-p");
+            cmd.push("-p".into());
         }
         if opt.overwrite {
-            cmd.arg("--overwrite");
+            cmd.push("--overwrite".into());
         }
 
-        cmd.arg(format!(
+        cmd.push(format!(
             "--use-compress-program={}",
             zstd_decompress_program(opt.threads)
         ));
 
-        let status = cmd.args(["-xf", src, "-C", dst]).status()?;
-        if !status.success() {
-            return Err(Error::CommandFailed("tar", status.code()));
+        cmd.push(src.into());
+        cmd.push("-C".into());
+        cmd.push(dst.into());
+
+        let cmd_ref: Vec<&str> = cmd.iter().map(|s| s.as_str()).collect();
+        let output = run(work, &cmd_ref)?;
+
+        if !output.status.success() {
+            return Err(Error::CommandFailed {
+                cmd: "tar",
+                status: output.status.code(),
+                stderr: Some(String::from_utf8_lossy(&output.stderr).trim().to_string()),
+            });
         }
-        Ok(())
+
+        Ok(String::from_utf8_lossy(&output.stdout)
+            .lines()
+            .map(|s| s.to_string())
+            .collect())
     }
 }
 

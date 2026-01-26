@@ -1,13 +1,12 @@
 pub mod archives;
 mod error;
-pub mod utils;
 
 use std::path::Path;
 
 pub use error::Error;
 
 use crate::archives::{
-    Extractor, sevenz::SevenZ, tar::Tar, tar_bz2::TarBz2, tar_gz::TarGz, tar_xz::TarXz,
+    Extractor, RunFn, sevenz::SevenZ, tar::Tar, tar_bz2::TarBz2, tar_gz::TarGz, tar_xz::TarXz,
     tar_zst::TarZst, zip::Zip,
 };
 
@@ -67,15 +66,34 @@ pub fn get_extractor(fmt: ArchiveFormat) -> Box<dyn Extractor> {
     }
 }
 
-pub fn list_entries(extractor: &dyn Extractor, src: &str) -> Result<String, Error> {
-    extractor.list_entries(src)
+pub fn list_entries(
+    extractor: &dyn Extractor,
+    run: RunFn,
+    work: &str,
+    src: &str,
+) -> Result<String, Error> {
+    extractor.list_entries(run, work, src)
 }
 
 pub fn extract_unchecked(
     extractor: &dyn Extractor,
+    run: RunFn,
+    work: &str,
     src: &str,
     dst: &str,
     opt: &RunArgs,
-) -> Result<(), Error> {
-    extractor.extract_unchecked(src, dst, opt)
+) -> Result<Vec<String>, Error> {
+    extractor.extract_unchecked(run, work, src, dst, opt)
+}
+
+pub fn extract(
+    run: RunFn,
+    work: &str,
+    src: &str,
+    dst: &str,
+    opt: &RunArgs,
+) -> Result<Vec<String>, Error> {
+    let fmt: ArchiveFormat = ArchiveFormat::detect_from_path(Path::new(src))?;
+    let ext: Box<dyn Extractor> = get_extractor(fmt);
+    extract_unchecked(ext.as_ref(), run, work, src, dst, opt)
 }

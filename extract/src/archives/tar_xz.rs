@@ -1,32 +1,58 @@
-use std::process::Command;
-
-use crate::{Error, RunArgs, archives::Extractor};
+use crate::{
+    Error, RunArgs,
+    archives::{Extractor, RunFn},
+};
 
 pub struct TarXz;
 
 impl Extractor for TarXz {
-    fn list_entries(&self, src: &str) -> Result<String, Error> {
-        let output = Command::new("tar").args(["-tJf", src]).output()?;
+    fn list_entries(&self, run: RunFn, work: &str, src: &str) -> Result<String, Error> {
+        let output = run(work, &["tar", "-tJf", src])?;
         if !output.status.success() {
-            return Err(Error::CommandFailed("tar", output.status.code()));
+            return Err(Error::CommandFailed {
+                cmd: "tar",
+                status: output.status.code(),
+                stderr: Some(String::from_utf8_lossy(&output.stderr).trim().to_string()),
+            });
         }
         Ok(String::from_utf8(output.stdout)?)
     }
 
-    fn extract_unchecked(&self, src: &str, dst: &str, opt: &RunArgs) -> Result<(), Error> {
-        let mut cmd = Command::new("tar");
+    fn extract_unchecked(
+        &self,
+        run: RunFn,
+        work: &str,
+        src: &str,
+        dst: &str,
+        opt: &RunArgs,
+    ) -> Result<Vec<String>, Error> {
+        let mut cmd: Vec<String> = vec!["tar".into(), "-xvJf".into()];
 
         if opt.preserve_perm_timestamp {
-            cmd.arg("-p");
+            cmd.push("-p".into());
         }
         if opt.overwrite {
-            cmd.arg("--overwrite");
+            cmd.push("--overwrite".into());
         }
 
-        let status = cmd.args(["-xJf", src, "-C", dst]).status()?;
-        if !status.success() {
-            return Err(Error::CommandFailed("tar", status.code()));
+        cmd.push(src.into());
+        cmd.push("-C".into());
+        cmd.push(dst.into());
+
+        let cmd_ref: Vec<&str> = cmd.iter().map(|s| s.as_str()).collect();
+        let output = run(work, &cmd_ref)?;
+
+        if !output.status.success() {
+            return Err(Error::CommandFailed {
+                cmd: "tar",
+                status: output.status.code(),
+                stderr: Some(String::from_utf8_lossy(&output.stderr).trim().to_string()),
+            });
         }
-        Ok(())
+
+        Ok(String::from_utf8_lossy(&output.stdout)
+            .lines()
+            .map(|s| s.to_string())
+            .collect())
     }
 }
