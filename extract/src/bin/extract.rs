@@ -1,6 +1,6 @@
 use clap::{Parser, error::ErrorKind};
 use extract::{Error, RunArgs, extract};
-use workbox::run_sandbox;
+use workbox::run_sandbox_capture;
 
 #[derive(Debug, Parser)]
 #[command(author, version, about)]
@@ -55,6 +55,6 @@ fn main() -> Result<(), Error> {
     };
 
     // bwrap の rw は work のみなので、ここでは dst を work として使う
-    let _list = extract(run_sandbox, dst, &cli.src, dst, &opt)?;
+    let _list = extract(run_sandbox_capture, dst, &cli.src, dst, &opt)?;
     Ok(())
 }
